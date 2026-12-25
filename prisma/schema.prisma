@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String    @id @default(cuid())
+  spotifyId         String    @unique
+  email             String?   @unique
+  displayName       String?
+  accessToken       String?   // encrypted
+  refreshToken      String?   // encrypted
+  tokenExpiresAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  adminSettings     AdminSetting[]
+  recentTracks      RecentTrack[]
+  playlistConfigs   PlaylistConfig[]
+}
+
+model AdminSetting {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
+}
+
+model RecentTrack {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spotifyTrackId String
+  trackName     String
+  artists       String   // JSON array of artist names
+  albumName     String
+  albumArtUrl   String?
+  playedAt      DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([userId, playedAt])
+  @@index([spotifyTrackId])
+}
+
+model PlaylistConfig {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spotifyPlaylistId String @unique
+  playlistName    String
+  isVisible       Boolean  @default(true)
+  coverArtUrl     String?
+  trackCount      Int      @default(0)
+  description     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+}
