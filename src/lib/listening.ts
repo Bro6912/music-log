@@ -29,7 +29,7 @@ export interface Listening {
 /** Songs in the public list. */
 export const LIST_LENGTH = 50
 
-const FRESH_MS = 15_000
+const FRESH_MS = 5_000
 let latest: { at: number; data: Promise<Listening> } | null = null
 
 /** What is playing and what was played. Visitors share one widget request. */

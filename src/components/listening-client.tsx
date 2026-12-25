@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { getCoverColor } from '@/lib/cover-color'
 import type { Listening, PlayedSong, PlayingSong } from '@/lib/listening'
 
-const REFRESH_MS = 20_000
+const REFRESH_MS = 10_000
 
 interface ListeningClientProps {
   initial: Listening | null
@@ -59,6 +59,16 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
     }
   }, [listLength])
 
+  // Look for the next song as soon as this one should be over.
+  const endsAt = listening.now?.remainingMs != null ? listening.at + listening.now.remainingMs : null
+  useEffect(() => {
+    if (endsAt === null) return
+    const wait = endsAt - Date.now() + 1500
+    if (wait <= 0) return
+    const timer = setTimeout(refresh, wait)
+    return () => clearTimeout(timer)
+  }, [endsAt, refresh])
+
   const showPreview = (play: PlayedSong) => {
     setPreviewKey(playKey(play))
     setPreviewed(songs => (songs.some(song => song.cover === play.cover) ? songs : [...songs, play]))
@@ -92,7 +102,7 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
     return (
       <p className="listening" role="status">
         {failed
-          ? 'Songs could not be loaded from Spotify. Trying again every 20 seconds.'
+          ? 'Songs could not be loaded from Spotify. Trying again every 10 seconds.'
           : 'No songs yet. Play something on Spotify and it will show up here.'}
       </p>
     )
@@ -174,7 +184,7 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
         </ol>
         {failed && (
           <p className="song-status" role="status">
-            New songs could not be loaded. Trying again every 20 seconds.
+            New songs could not be loaded. Trying again every 10 seconds.
           </p>
         )}
         <p className="profiles">

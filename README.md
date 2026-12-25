@@ -3,7 +3,7 @@
 A personal page that shows what you are playing on Spotify and keeps a log of what you have played.
 
 - Current song with a large cover and live progress
-- Your last 50 plays, updated every 20 seconds
+- Your last 50 plays, updated every 10 seconds
 - Page colour taken from the album cover, in light and dark
 - Hover a song to preview it, plus a custom cursor with a trail
 - Optional private pages for your full history and playlists

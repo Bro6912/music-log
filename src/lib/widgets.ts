@@ -97,7 +97,8 @@ export function parseRecentWidget(svg: string): WidgetData {
 export async function fetchRecentWidget(): Promise<WidgetData> {
   if (!SPOTIFY_USER_ID) throw new Error('SPOTIFY_USER_ID is not set')
 
-  const response = await fetch(RECENT_WIDGET, {
+  // The widget is cached for up to two minutes. A new URL gets a fresh copy.
+  const response = await fetch(`${RECENT_WIDGET}&t=${Date.now()}`, {
     cache: 'no-store',
     signal: AbortSignal.timeout(15_000),
   })
