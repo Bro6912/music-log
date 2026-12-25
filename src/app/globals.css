@@ -303,6 +303,23 @@ input, select, textarea {
 .cover img[data-active="true"] { opacity: 1; scale: 1; }
 .cover:hover img[data-active="true"] { scale: 1.03; }
 
+.cover-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.cover-paused[data-active="true"] { opacity: 1; }
+
 .song-status { margin-top: 20px; color: var(--muted-foreground); }
 
 .song-title {

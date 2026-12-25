@@ -32,8 +32,9 @@ export interface WidgetPlay extends WidgetTrack {
 export interface WidgetNowPlaying extends WidgetTrack {
   /** How much of the track has played, from 0 to 1. */
   progress: number
-  /** Time left. Null when the widget does not say. */
+  /** Time left. Null when the widget does not say, as when paused. */
   remainingMs: number | null
+  paused: boolean
 }
 
 export interface WidgetData {
@@ -82,11 +83,13 @@ export function parseRecentWidget(svg: string): WidgetData {
       plays.push({ ...track, playedAt, length })
     } else if (!now && row.includes('>Listening now<')) {
       // The progress bar starts at the current position and animates to the end.
+      // While the song is paused it has a position but no animation.
       const bar = svg.match(/-pf\{[^}]*scaleX\(([\d.]+)\)(?:;animation:\S+ (\d+)ms)?/)
       now = {
         ...track,
         progress: bar ? Math.min(Number(bar[1]), 1) : 0,
         remainingMs: bar?.[2] ? Number(bar[2]) : null,
+        paused: !!bar && !bar[2] && Number(bar[1]) < 1,
       }
     }
   }

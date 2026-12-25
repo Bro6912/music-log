@@ -19,6 +19,7 @@ export interface PlayedSong extends Song {
 export interface PlayingSong extends Song {
   progress: number
   remainingMs: number | null
+  paused: boolean
 }
 
 export interface Listening {
@@ -60,7 +61,12 @@ async function loadListening(): Promise<Listening> {
 
   const [nowSong, recent] = await Promise.all([
     now
-      ? toSong(now).then(song => ({ ...song, progress: now.progress, remainingMs: now.remainingMs }))
+      ? toSong(now).then(song => ({
+          ...song,
+          progress: now.progress,
+          remainingMs: now.remainingMs,
+          paused: now.paused,
+        }))
       : null,
     Promise.all(plays.map(async play => ({
       ...(await toSong(play)),

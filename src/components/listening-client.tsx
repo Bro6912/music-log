@@ -110,11 +110,12 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
 
   const covers = [...new Set([now, ...recent.slice(0, 10), ...previewed].map(song => song?.cover ?? song?.art).filter(src => !!src))] as string[]
   const played = preview ?? (now ? null : lastPlayed)
-  const status = played ? `Played ${time ? timeAgo(played.playedAt, time) : 'recently'}` : 'Playing now'
+  const nowStatus = now?.paused ? 'Paused' : 'Playing now'
+  const status = played ? `Played ${time ? timeAgo(played.playedAt, time) : 'recently'}` : nowStatus
 
   return (
     <div className="listening">
-      <section className="song" aria-label={now ? 'Playing now' : 'Last played'}>
+      <section className="song" aria-label={now ? nowStatus : 'Last played'}>
         <a
           className="cover"
           href={songUrl(shown.id)}
@@ -134,6 +135,12 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
               data-active={src === (shown.cover ?? shown.art)}
             />
           ))}
+          <span className="cover-paused" data-active={!played && !!now?.paused} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="72" height="72" fill="currentColor">
+              <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+            </svg>
+            Paused
+          </span>
         </a>
         <p className="song-status">{status}</p>
         <h1 className="song-title">{shown.title}</h1>
