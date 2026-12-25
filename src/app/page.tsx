@@ -2,7 +2,8 @@ import { after } from 'next/server'
 import { Suspense } from 'react'
 import { ListeningClient } from '@/components/listening-client'
 import { Navigation } from '@/components/navigation'
-import { getListening, getSavedSongs, LIST_LENGTH } from '@/lib/listening'
+import { getSavedSongs, LIST_LENGTH } from '@/lib/listening'
+import { watchListening } from '@/lib/skip-log'
 import {
   LASTFM_PROFILE_URL,
   SPOTIFY_PROFILE_URL,
@@ -49,7 +50,7 @@ export default function HomePage() {
 
 async function Songs() {
   const [initial, saved] = await Promise.all([
-    getListening().catch(error => {
+    watchListening(null).then(({ listening }) => listening).catch(error => {
       console.error('Could not load the current songs:', error)
       return null
     }),

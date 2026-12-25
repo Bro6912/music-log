@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { isSkipId } from '@/lib/skips'
 
 interface HistoryClientProps {
   initialTracks: Array<{
@@ -120,6 +121,7 @@ export function HistoryClient({ initialTracks, totalTracks, pageSize }: HistoryC
                       <Image
                         src={track.albumArtUrl}
                         alt=""
+                        unoptimized
                         fill
                         className="object-cover transition-transform duration-200 group-hover:scale-105"
                         sizes="80px"
@@ -143,7 +145,7 @@ export function HistoryClient({ initialTracks, totalTracks, pageSize }: HistoryC
                         <p className="text-muted-foreground text-sm truncate">{track.artists.join(', ')}</p>
                       </div>
                       <time className="text-xs text-muted-foreground whitespace-nowrap" dateTime={new Date(track.playedAt).toISOString()}>
-                        {formatDate(track.playedAt)}
+                        {isSkipId(track.id) && 'Skipped · '}{formatDate(track.playedAt)}
                       </time>
                     </div>
                     <p className="text-sm text-muted-foreground truncate">{track.albumName}</p>

@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { getCoverColor } from '@/lib/cover-color'
-import type { Listening, PlayedSong, PlayingSong } from '@/lib/listening'
+import type { PlayedSong, PlayingSong } from '@/lib/listening'
+import type { WatchedListening } from '@/lib/skip-log'
+import { isSamePlay } from '@/lib/skips'
 
 const REFRESH_MS = 10_000
+// In a background tab the page only checks for skipped songs, so less often.
+const HIDDEN_REFRESH_MS = 30_000
 
 interface ListeningClientProps {
-  initial: Listening | null
+  initial: WatchedListening | null
   saved: PlayedSong[]
   listLength: number
   spotifyUrl: string
@@ -23,9 +27,15 @@ const playKey = (play: PlayedSong) => `${play.id}-${play.playedAt.slice(0, 16)}`
 function mergePlays(fresh: PlayedSong[], old: PlayedSong[], limit: number) {
   const plays = new Map<string, PlayedSong>()
   for (const play of [...fresh, ...old]) {
-    if (!plays.has(playKey(play))) plays.set(playKey(play), play)
+    const known = plays.get(playKey(play))
+    if (!known || (known.skipped && !play.skipped)) plays.set(playKey(play), play)
   }
-  return [...plays.values()]
+  const all = [...plays.values()]
+  const msOf = (play: PlayedSong) => new Date(play.playedAt).getTime()
+  return all
+    // Spotify's own play replaces a skip noticed here.
+    .filter(play => !play.skipped || !all.some(other =>
+      !other.skipped && other.id === play.id && isSamePlay(msOf(play), msOf(other))))
     .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
     .slice(0, limit)
 }
@@ -43,11 +53,20 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
   // Null until the page is live, because the server's clock is not the visitor's.
   const [time, setTime] = useState<number | null>(null)
 
+  const seen = useRef(initial?.seen ?? null)
+  const checkedAt = useRef(0)
+
   const refresh = useCallback(async () => {
+    checkedAt.current = Date.now()
     try {
-      const response = await fetch('/api/listening', { cache: 'no-store' })
+      const response = await fetch('/api/listening', {
+        method: 'POST',
+        body: seen.current ?? '',
+        cache: 'no-store',
+      })
       if (!response.ok) throw new Error(`Status ${response.status}`)
-      const data: Listening = await response.json()
+      const data: WatchedListening = await response.json()
+      seen.current = data.seen
       setListening(previous => ({
         now: data.now,
         recent: mergePlays(data.recent, previous.recent, listLength),
@@ -81,7 +100,10 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
     const tick = () => setTime(Date.now())
     const start = setTimeout(tick)
     const clock = setInterval(tick, 1000)
-    const poll = setInterval(refreshIfVisible, REFRESH_MS)
+    const poll = setInterval(() => {
+      // The spare second allows for a timer that fires slightly early.
+      if (!document.hidden || Date.now() - checkedAt.current > HIDDEN_REFRESH_MS - 1000) refresh()
+    }, REFRESH_MS)
     document.addEventListener('visibilitychange', refreshIfVisible)
     return () => {
       clearTimeout(start)
@@ -111,7 +133,7 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
   const covers = [...new Set([now, ...recent.slice(0, 10), ...previewed].map(song => song?.cover ?? song?.art).filter(src => !!src))] as string[]
   const played = preview ?? (now ? null : lastPlayed)
   const nowStatus = now?.paused ? 'Paused' : 'Playing now'
-  const status = played ? `Played ${time ? timeAgo(played.playedAt, time) : 'recently'}` : nowStatus
+  const status = played ? `${played.skipped ? 'Skipped' : 'Played'} ${time ? timeAgo(played.playedAt, time) : 'recently'}` : nowStatus
 
   return (
     <div className="listening">
@@ -182,7 +204,7 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
                     <time className="block" dateTime={play.playedAt}>
                       {time && timeAgo(play.playedAt, time)}
                     </time>
-                    {play.length}
+                    {play.skipped ? 'Skipped' : play.length}
                   </span>
                 </a>
               </li>

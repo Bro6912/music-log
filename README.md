@@ -4,6 +4,7 @@ A personal page that shows what you are playing on Spotify and keeps a log of wh
 
 - Current song with a large cover and live progress
 - Your last 50 plays, updated every 10 seconds
+- Skipped songs, marked as skipped, while the page is open in a browser
 - Page colour taken from the album cover, in light and dark
 - Hover a song to preview it, plus a custom cursor with a trail
 - Optional private pages for your full history and playlists
@@ -83,7 +84,7 @@ The widget only shows the last 10 plays, so a long gap between syncs can miss so
 | `DATABASE_URL` | Saving plays | PostgreSQL address |
 | `DATABASE_URL_POOLED` | Optional | Pooled address for the running site |
 | `CRON_SECRET` | Scheduled sync | Random text that protects the sync address |
-| `NEXTAUTH_SECRET` | Private pages | Random text that protects logins |
+| `NEXTAUTH_SECRET` | Private pages, skipped songs | Random text that protects logins and the skip log |
 | `ENCRYPTION_SECRET` | Private pages | Random text that encrypts saved Spotify tokens |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Private pages | From your Spotify app |
 | `NEXTAUTH_URL`, `AUTH_URL`, `AUTH_REDIRECT_PROXY_URL`, `SPOTIFY_REDIRECT_URI` | Private pages | Your site's address, as shown in `.env.example` |

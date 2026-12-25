@@ -1,3 +1,5 @@
+import { isSkipId, isSamePlay } from '@/lib/skips'
+
 /**
  * The music log is fed by a public widget, so it needs no Spotify login. Its
  * SVG carries the current track and its progress, plus the track ID and play
@@ -139,10 +141,19 @@ export async function syncWidgetPlays(): Promise<number> {
 
   const oldest = Math.min(...plays.map(play => play.playedAt.getTime()))
   const existing = await db.recentTrack.findMany({
-    where: { userId: user.id, playedAt: { gte: new Date(oldest) } },
-    select: { spotifyTrackId: true, playedAt: true },
+    where: { userId: user.id, playedAt: { gte: new Date(oldest - 60_000) } },
+    select: { id: true, spotifyTrackId: true, playedAt: true },
   })
-  const logged = new Set(existing.map(t => minuteKey(t.spotifyTrackId, t.playedAt)))
+
+  // Spotify counts some songs that looked skipped. Its own play replaces ours.
+  const replaced = existing.filter(track => isSkipId(track.id) && plays.some(play =>
+    play.spotifyTrackId === track.spotifyTrackId
+    && isSamePlay(track.playedAt.getTime(), play.playedAt.getTime())))
+  if (replaced.length > 0) {
+    await db.recentTrack.deleteMany({ where: { id: { in: replaced.map(track => track.id) } } })
+  }
+
+  const logged = new Set(existing.filter(t => !isSkipId(t.id)).map(t => minuteKey(t.spotifyTrackId, t.playedAt)))
 
   const { count } = await db.recentTrack.createMany({
     data: plays

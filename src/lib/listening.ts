@@ -1,3 +1,4 @@
+import { isSkipId } from '@/lib/skips'
 import { fetchRecentWidget, SPOTIFY_USER_ID, type WidgetTrack } from '@/lib/widgets'
 
 export interface Song {
@@ -14,6 +15,8 @@ export interface Song {
 export interface PlayedSong extends Song {
   playedAt: string
   length: string | null
+  /** Skipped before the end. */
+  skipped?: boolean
 }
 
 export interface PlayingSong extends Song {
@@ -34,7 +37,7 @@ const FRESH_MS = 5_000
 let latest: { at: number; data: Promise<Listening> } | null = null
 
 /** What is playing and what was played. Visitors share one widget request. */
-export async function getListening(): Promise<Listening> {
+export async function getListening(): Promise<Listening & { observedAt: number }> {
   if (!latest || Date.now() - latest.at > FRESH_MS) {
     const entry = { at: Date.now(), data: loadListening() }
     entry.data.then(
@@ -46,12 +49,13 @@ export async function getListening(): Promise<Listening> {
 
   const entry = latest
   const { now, recent } = await entry.data
-  if (!now || now.remainingMs === null || now.progress >= 1) return { now, recent }
+  const observedAt = entry.at
+  if (!now || now.remainingMs === null || now.progress >= 1) return { now, recent, observedAt }
 
   // Move the progress on by however long this answer has been kept.
   const total = now.remainingMs / (1 - now.progress)
   const remainingMs = Math.max(0, now.remainingMs - (Date.now() - entry.at))
-  return { now: { ...now, remainingMs, progress: 1 - remainingMs / total }, recent }
+  return { now: { ...now, remainingMs, progress: 1 - remainingMs / total }, recent, observedAt }
 }
 
 async function loadListening(): Promise<Listening> {
@@ -91,6 +95,7 @@ export async function getSavedSongs(): Promise<PlayedSong[]> {
     ...(await toSong({ ...track, artists: JSON.parse(track.artists) })),
     playedAt: track.playedAt.toISOString(),
     length: null,
+    skipped: isSkipId(track.id),
   })))
 }
 
