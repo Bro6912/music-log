@@ -1,5 +1,6 @@
 import { after } from 'next/server'
 import { Suspense } from 'react'
+import { Landing } from '@/components/landing'
 import { ListeningClient } from '@/components/listening-client'
 import { Navigation } from '@/components/navigation'
 import { getSavedSongs, LIST_LENGTH } from '@/lib/listening'
@@ -40,7 +41,7 @@ export default function HomePage() {
     <>
       <Navigation />
       <main className="flex-1">
-        <Suspense fallback={<p className="listening" role="status">Loading songs…</p>}>
+        <Suspense fallback={<Landing />}>
           <Songs />
         </Suspense>
       </main>
@@ -62,13 +63,16 @@ async function Songs() {
   ])
 
   return (
-    <ListeningClient
-      initial={initial}
-      saved={saved}
-      listLength={LIST_LENGTH}
-      spotifyUrl={SPOTIFY_PROFILE_URL}
-      lastfmUrl={LASTFM_PROFILE_URL}
-    />
+    <>
+      <ListeningClient
+        initial={initial}
+        saved={saved}
+        listLength={LIST_LENGTH}
+        spotifyUrl={SPOTIFY_PROFILE_URL}
+        lastfmUrl={LASTFM_PROFILE_URL}
+      />
+      <Landing leaving />
+    </>
   )
 }
 
