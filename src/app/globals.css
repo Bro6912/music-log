@@ -393,7 +393,7 @@ input, select, textarea {
   .play:hover .play-text { translate: 10px 0; }
 }
 
-.profiles { display: flex; gap: 24px; margin-top: 32px; }
+.profiles { display: flex; gap: 24px; margin-top: 24px; }
 .profiles a { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (min-width: 900px) {
@@ -405,8 +405,8 @@ input, select, textarea {
   }
 
   .song { position: sticky; top: 24px; }
-  /* Leaves room for the title and progress below the cover. */
-  .cover { width: min(100%, max(260px, 100vh - 390px)); }
+  /* Leaves room for the title, progress and links below the cover. */
+  .cover { width: min(100%, max(260px, 100vh - 440px)); }
   .site-header { padding-inline: 48px; }
 }
 

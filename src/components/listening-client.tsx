@@ -171,6 +171,12 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
         {now && !preview && (
           <Progress song={now} elapsed={time ? Math.max(0, time - listening.at) : 0} />
         )}
+        <p className="profiles">
+          <a href={spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify profile</a>
+          {lastfmUrl && (
+            <a href={lastfmUrl} target="_blank" rel="noopener noreferrer">Last.fm profile</a>
+          )}
+        </p>
       </section>
 
       <section aria-labelledby="plays-title">
@@ -216,12 +222,6 @@ export function ListeningClient({ initial, saved, listLength, spotifyUrl, lastfm
             New songs could not be loaded. Trying again every 10 seconds.
           </p>
         )}
-        <p className="profiles">
-          <a href={spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify profile</a>
-          {lastfmUrl && (
-            <a href={lastfmUrl} target="_blank" rel="noopener noreferrer">Last.fm profile</a>
-          )}
-        </p>
       </section>
     </div>
   )
