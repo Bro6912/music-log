@@ -279,19 +279,33 @@ input, select, textarea {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: var(--landing-page);
+  overflow: hidden;
   color: var(--landing-text);
-  will-change: opacity;
 }
+
+/* The background is two halves that slide apart. They overlap by a pixel, so
+   no line shows between them. */
+.landing::before, .landing::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  background: var(--landing-page);
+  will-change: transform;
+}
+
+.landing::before { left: 0; }
+.landing::after { right: 0; }
 
 .landing-zoom {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 28px;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .record {
@@ -326,14 +340,23 @@ input, select, textarea {
   line-height: 1;
 }
 
-/* The songs are here. The short wait keeps a fast load from flashing past. */
+/* The songs are here: the record leaves first, then the screen opens, so
+   nothing see-through covers the page. The short wait is for fast loads. */
 body:has(main .listening) .landing {
   pointer-events: none;
-  animation: landing-fade 450ms ease-in 300ms forwards;
+  animation: landing-done 0s 1300ms forwards;
 }
 
+body:has(main .listening) .landing::before,
+body:has(main .listening) .landing::after {
+  animation: landing-open 750ms cubic-bezier(0.7, 0, 0.2, 1) 550ms forwards;
+}
+
+body:has(main .listening) .landing::before { --side: -101%; }
+body:has(main .listening) .landing::after { --side: 101%; }
+
 body:has(main .listening) .landing-zoom {
-  animation: landing-zoom 450ms ease-in 300ms forwards;
+  animation: record-leave 300ms ease-in 250ms forwards;
 }
 
 @supports not selector(:has(*)) {
@@ -344,12 +367,16 @@ body:has(main .listening) .landing-zoom {
   to { transform: rotate(360deg); }
 }
 
-@keyframes landing-fade {
-  to { opacity: 0; visibility: hidden; }
+@keyframes landing-open {
+  to { transform: translateX(var(--side)); }
 }
 
-@keyframes landing-zoom {
-  to { transform: scale(1.5); }
+@keyframes landing-done {
+  to { visibility: hidden; }
+}
+
+@keyframes record-leave {
+  to { transform: scale(0.7); opacity: 0; }
 }
 
 /* Home page */
