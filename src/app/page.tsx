@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 import { Suspense } from 'react'
 import { Landing } from '@/components/landing'
+import { LandingExit } from '@/components/landing-exit'
 import { ListeningClient } from '@/components/listening-client'
 import { Navigation } from '@/components/navigation'
 import { getSavedSongs, LIST_LENGTH } from '@/lib/listening'
@@ -44,6 +45,7 @@ export default function HomePage() {
       <main className="flex-1">
         <Suspense fallback={null}>
           <Songs />
+          <LandingExit />
         </Suspense>
       </main>
     </>

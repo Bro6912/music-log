@@ -271,7 +271,7 @@ input, select, textarea {
 [data-theme="dark"] .theme-toggle .sun { display: none; }
 [data-theme="dark"] .theme-toggle .moon { display: block; }
 
-/* How far the two halves have opened, from 0 to 1. */
+/* How far the bars have dropped, from 0 to 1. */
 @property --open {
   syntax: "<number>";
   inherits: true;
@@ -290,19 +290,18 @@ input, select, textarea {
   color: var(--landing-text);
 }
 
-/* The background is two halves that slide apart. They overlap by a pixel, so
-   no line shows between them. */
-.landing::before, .landing::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: calc(50% + 1px);
+/* The background is a row of bars. They overlap by a pixel, so no lines show. */
+.landing-bars { position: absolute; inset: 0; display: flex; }
+
+.landing-bars span {
+  /* This bar's own progress, which starts later for some and eases in and out. */
+  --bar: clamp(0, var(--open) * 1.8 - var(--start) * 0.8, 1);
+  flex: 1;
+  margin-right: -1px;
   background: var(--landing-page);
+  transform: translateY(calc(var(--bar) * var(--bar) * (3 - 2 * var(--bar)) * 101%));
   will-change: transform;
 }
-
-.landing::before { left: 0; transform: translateX(calc(var(--open) * -101%)); }
-.landing::after { right: 0; transform: translateX(calc(var(--open) * 101%)); }
 
 .landing-zoom {
   position: absolute;
@@ -347,20 +346,22 @@ input, select, textarea {
   line-height: 1;
 }
 
-/* The songs are here: the record leaves first, then the screen opens, so
-   nothing see-through covers the page. The short wait is for fast loads. */
-body:has(main .listening) .landing {
+/* The songs are here: the record leaves first, then the bars drop, so
+   nothing see-through covers the page. */
+.landing[data-leaving] {
   pointer-events: none;
-  /* One animation moves both halves, so neither can run ahead. */
-  animation: landing-open 750ms cubic-bezier(0.7, 0, 0.2, 1) 550ms forwards;
+  /* One animation moves every bar, so none can fall behind. */
+  animation: landing-open 700ms linear 400ms forwards;
 }
 
-body:has(main .listening) .landing-zoom {
-  animation: record-leave 300ms ease-in 250ms forwards;
+.landing[data-leaving] .landing-zoom {
+  animation: record-leave 400ms ease-in forwards;
 }
 
-@supports not selector(:has(*)) {
-  .landing { display: none; }
+.record, .landing-title { animation: record-arrive 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+@keyframes record-arrive {
+  from { transform: scale(0.85); opacity: 0; }
 }
 
 @keyframes record-turn {
@@ -553,6 +554,6 @@ body:has(main .listening) .landing-zoom {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
-  .record-label { animation: none; }
-  body:has(main .listening) .landing { display: none; }
+  .record, .record-label, .landing-title { animation: none; }
+  .landing[data-leaving] { display: none; }
 }
