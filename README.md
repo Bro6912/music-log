@@ -7,7 +7,6 @@ A personal page that shows what you are playing on Spotify and keeps a log of wh
 - Skipped songs, marked as skipped, while the page is open in a browser
 - Page colour taken from the album cover, in light and dark
 - Hover a song to preview it, plus a custom cursor with a trail
-- Optional private pages for your full history and playlists
 
 Built with Next.js, Tailwind CSS, Prisma and PostgreSQL.
 
@@ -50,21 +49,11 @@ npx prisma7 migrate deploy
 
 New plays are saved whenever the page is opened or the scheduled sync runs, and the list grows to 50.
 
-### 5. Turn on the private pages (optional)
-
-History, Playlists and Settings need a Spotify login. Only the account in `SPOTIFY_USER_ID` can sign in.
-
-1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-2. Add the redirect URI `http://127.0.0.1:3000/api/auth/callback/spotify`.
-3. Fill in the remaining values in `.env`.
-4. Sign in at `/login`.
-
 ## Put it online
 
 1. Import your copy in [Vercel](https://vercel.com/new) and connect a PostgreSQL database, such as Prisma Postgres. It supplies `DATABASE_URL`.
-2. Add your other values from `.env` as environment variables in Vercel. Change `NEXTAUTH_URL`, `AUTH_URL`, `AUTH_REDIRECT_PROXY_URL` and `SPOTIFY_REDIRECT_URI` to your site's address.
+2. Add your other values from `.env` as environment variables in Vercel.
 3. Run `npx prisma7 migrate deploy` against that database, then redeploy.
-4. If you use the private pages, add `https://<your-domain>/api/auth/callback/spotify` as a redirect URI in your Spotify app.
 
 ### Log around the clock
 
@@ -84,10 +73,7 @@ The widget only shows the last 10 plays, so a long gap between syncs can miss so
 | `DATABASE_URL` | Saving plays | PostgreSQL address |
 | `DATABASE_URL_POOLED` | Optional | Pooled address for the running site |
 | `CRON_SECRET` | Scheduled sync | Random text that protects the sync address |
-| `NEXTAUTH_SECRET` | Private pages, skipped songs | Random text that protects logins and the skip log |
-| `ENCRYPTION_SECRET` | Private pages | Random text that encrypts saved Spotify tokens |
-| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Private pages | From your Spotify app |
-| `NEXTAUTH_URL`, `AUTH_URL`, `AUTH_REDIRECT_PROXY_URL`, `SPOTIFY_REDIRECT_URI` | Private pages | Your site's address, as shown in `.env.example` |
+| `NEXTAUTH_SECRET` | Skipped songs | Random text that protects the skip log |
 
 Make each random text with `openssl rand -base64 32`.
 
@@ -95,7 +81,6 @@ Make each random text with `openssl rand -base64 32`.
 
 - Never commit `.env`. It is ignored by git, and none of these values belong in the code.
 - Your last 50 plays, their times and your Spotify profile link are visible to anyone who opens your site.
-- Your full history, playlists and settings are only visible after you sign in.
 
 ## Credits
 

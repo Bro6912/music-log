@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anybody, Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/providers";
 import { CustomCursor } from "@/components/custom-cursor";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -37,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-screen flex flex-col antialiased">
-        <Providers>{children}</Providers>
+        {children}
         <CustomCursor />
       </body>
     </html>
