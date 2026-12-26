@@ -271,33 +271,39 @@ input, select, textarea {
 [data-theme="dark"] .theme-toggle .sun { display: none; }
 [data-theme="dark"] .theme-toggle .moon { display: block; }
 
-/* Landing screen */
-@property --hole {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
+/* Landing screen. It only moves and fades, which stays smooth while the page
+   is busy loading, and has its own colours so the cover's do not repaint it. */
 .landing {
+  --landing-text: light-dark(oklch(0.2 0.03 30), oklch(0.95 0.015 30));
+  --landing-page: light-dark(oklch(0.91 0.045 30), oklch(0.23 0.045 30));
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: var(--background);
+  background: var(--landing-page);
+  color: var(--landing-text);
+  will-change: opacity;
+}
+
+.landing-zoom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 28px;
+  will-change: transform;
 }
 
 .record {
-  position: absolute;
-  inset: 0;
-  margin: auto;
+  position: relative;
   width: min(62vmin, 460px);
-  height: min(62vmin, 460px);
+  aspect-ratio: 1;
   border-radius: 50%;
   /* Light catching the vinyl, then the grooves. */
   background:
     conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.3) 13%, transparent 18% 58%, rgb(255 255 255 / 0.3) 63%, transparent 68%),
-    repeating-radial-gradient(circle, transparent 0 5px, rgb(0 0 0 / 0.22) 5px 6px),
-    var(--accent);
-  animation: record-land 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    repeating-radial-gradient(circle, transparent 0, rgb(0 0 0 / 0.2) 5px, transparent 10px),
+    light-dark(oklch(0.47 0.1 30), oklch(0.78 0.1 30));
 }
 
 .record-label {
@@ -306,42 +312,44 @@ input, select, textarea {
   border-radius: 50%;
   /* Two halves, so the turning shows. */
   background:
-    radial-gradient(circle, var(--background) 0 7%, transparent 8%),
-    linear-gradient(var(--foreground) 50%, var(--muted-foreground) 50%);
+    radial-gradient(circle, var(--landing-page) 0 7%, transparent 8%),
+    linear-gradient(var(--landing-text) 50%, light-dark(oklch(0.42 0.05 30), oklch(0.75 0.04 30)) 50%);
+  will-change: transform;
   animation: record-turn 1.8s linear infinite;
 }
 
 .landing-title {
-  position: absolute;
-  top: calc(50% + min(31vmin, 230px) + 28px);
-  width: 100%;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.75rem, 5vmin, 3rem);
   font-weight: 750;
   font-stretch: 115%;
   line-height: 1;
-  text-align: center;
 }
 
-.landing[data-leaving="true"] {
+/* The songs are here. The short wait keeps a fast load from flashing past. */
+body:has(main .listening) .landing {
   pointer-events: none;
-  mask-image: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 1px));
-  animation: landing-open 900ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  animation: landing-fade 450ms ease-in 300ms forwards;
 }
 
-.landing[data-leaving="true"] .record { animation: none; }
+body:has(main .listening) .landing-zoom {
+  animation: landing-zoom 450ms ease-in 300ms forwards;
+}
 
-@keyframes record-land {
-  from { scale: 0.7; opacity: 0; }
+@supports not selector(:has(*)) {
+  .landing { display: none; }
 }
 
 @keyframes record-turn {
-  to { rotate: 360deg; }
+  to { transform: rotate(360deg); }
 }
 
-@keyframes landing-open {
-  from { --hole: 0px; }
-  to { --hole: 100vmax; visibility: hidden; }
+@keyframes landing-fade {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes landing-zoom {
+  to { transform: scale(1.5); }
 }
 
 /* Home page */
@@ -522,6 +530,6 @@ input, select, textarea {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
-  .record, .record-label { animation: none; }
-  .landing[data-leaving="true"] { display: none; }
+  .record-label { animation: none; }
+  body:has(main .listening) .landing { display: none; }
 }

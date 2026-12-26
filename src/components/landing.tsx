@@ -1,15 +1,17 @@
 /**
- * The full-screen record shown while songs load. Once they are ready it is
- * shown again as `leaving`, and its centre hole opens up onto the page.
+ * The full-screen record shown while songs load. The CSS fades it out once the
+ * songs are on the page, so it is the same record from start to finish.
  */
-export function Landing({ leaving = false }: { leaving?: boolean }) {
+export function Landing() {
   return (
-    <div className="landing" data-leaving={leaving} aria-hidden={leaving}>
-      <div className="record">
-        <div className="record-label" />
+    <div className="landing">
+      <div className="landing-zoom">
+        <div className="record">
+          <div className="record-label" />
+        </div>
+        <p className="landing-title">Music Log</p>
       </div>
-      <p className="landing-title">Music Log</p>
-      {!leaving && <p className="sr-only" role="status">Loading songs…</p>}
+      <p className="sr-only" role="status">Loading songs…</p>
     </div>
   )
 }

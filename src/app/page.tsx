@@ -39,9 +39,10 @@ export default function HomePage() {
 
   return (
     <>
+      <Landing />
       <Navigation />
       <main className="flex-1">
-        <Suspense fallback={<Landing />}>
+        <Suspense fallback={null}>
           <Songs />
         </Suspense>
       </main>
@@ -63,16 +64,13 @@ async function Songs() {
   ])
 
   return (
-    <>
-      <ListeningClient
-        initial={initial}
-        saved={saved}
-        listLength={LIST_LENGTH}
-        spotifyUrl={SPOTIFY_PROFILE_URL}
-        lastfmUrl={LASTFM_PROFILE_URL}
-      />
-      <Landing leaving />
-    </>
+    <ListeningClient
+      initial={initial}
+      saved={saved}
+      listLength={LIST_LENGTH}
+      spotifyUrl={SPOTIFY_PROFILE_URL}
+      lastfmUrl={LASTFM_PROFILE_URL}
+    />
   )
 }
 
